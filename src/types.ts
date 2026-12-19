@@ -77,6 +77,7 @@ export interface OrderPricingSnapshot {
 export interface OrderSnapshot {
   id: string
   placedAt: string
+  estimatedDelivery: string
   lines: BagLine[]
   couponCode: string | null
   pricing: OrderPricingSnapshot

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { AddressSection } from '../components/AddressSection'
 import { PaymentSection } from '../components/PaymentSection'
 import { PriceBreakdown } from '../components/PriceBreakdown'
@@ -7,11 +7,17 @@ import { PRODUCTS } from '../data/products'
 import { usePricing } from '../hooks/usePricing'
 import { formatINR } from '../lib/format'
 import { useBagStore } from '../store/bagStore'
+import { useOrderStore } from '../store/orderStore'
+import type { OrderSnapshot } from '../types'
 
 export function CheckoutPage() {
+  const navigate = useNavigate()
   const lines = useBagStore((state) => state.lines)
+  const clearBag = useBagStore((state) => state.clearBag)
+  const setOrder = useOrderStore((state) => state.setOrder)
   const pricing = usePricing()
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const [orderPlaced, setOrderPlaced] = useState(false)
 
   const productMap = useMemo(() => new Map(PRODUCTS.map((p) => [p.id, p])), [])
   const resolvedLines = useMemo(
@@ -25,7 +31,14 @@ export function CheckoutPage() {
     [lines, productMap],
   )
 
-  if (pricing.itemCount === 0) {
+  function handleOrderPlaced(order: OrderSnapshot) {
+    setOrderPlaced(true)
+    setOrder(order)
+    clearBag()
+    navigate('/success', { replace: true })
+  }
+
+  if (!orderPlaced && pricing.itemCount === 0) {
     return <Navigate to="/bag" replace />
   }
 
@@ -75,7 +88,7 @@ export function CheckoutPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
         <div className="flex flex-col gap-6">
           <AddressSection />
-          <PaymentSection payable={pricing.payable} />
+          <PaymentSection pricing={pricing} onOrderPlaced={handleOrderPlaced} />
         </div>
 
         <aside
