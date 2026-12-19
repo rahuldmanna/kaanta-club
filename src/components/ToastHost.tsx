@@ -22,9 +22,10 @@ function ToastItem({
   const style = toneStyles[tone]
 
   useEffect(() => {
-    const timer = window.setTimeout(() => onDismiss(notice.id), AUTO_DISMISS_MS)
+    const duration = notice.durationMs ?? AUTO_DISMISS_MS
+    const timer = window.setTimeout(() => onDismiss(notice.id), duration)
     return () => window.clearTimeout(timer)
-  }, [notice.id, onDismiss])
+  }, [notice.id, notice.durationMs, onDismiss])
 
   return (
     <div

@@ -44,6 +44,7 @@ export interface ToastNotice {
   message: string
   tone?: NoticeTone
   action?: ToastAction
+  durationMs?: number
 }
 
 export type PaymentMethod = 'upi' | 'card' | 'cod'
