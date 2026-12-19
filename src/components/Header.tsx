@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
+import { usePricing } from '../hooks/usePricing'
 
 export function Header() {
-  const bagCount = 0
+  const { itemCount: bagCount } = usePricing()
 
   return (
     <header className="w-full border-b-[3px] border-ink bg-cream">

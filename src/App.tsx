@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { useCouponGuard } from './hooks/useCouponGuard'
 import { BagPage } from './pages/BagPage'
 import { CheckoutPage } from './pages/CheckoutPage'
 import { CouponsPage } from './pages/CouponsPage'
@@ -8,6 +9,8 @@ import { StyleguidePage } from './pages/StyleguidePage'
 import { SuccessPage } from './pages/SuccessPage'
 
 export function App() {
+  useCouponGuard()
+
   return (
     <BrowserRouter>
       <Routes>

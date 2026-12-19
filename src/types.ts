@@ -31,3 +31,50 @@ export interface Coupon {
   minOrder: number
   expiresAt: string
 }
+
+export type NoticeTone = 'info' | 'success' | 'warning' | 'error'
+
+export interface ToastAction {
+  label: string
+  onClick: () => void
+}
+
+export interface ToastNotice {
+  id: string
+  message: string
+  tone?: NoticeTone
+  action?: ToastAction
+}
+
+export type PaymentMethod = 'upi' | 'card' | 'cod'
+
+export interface OrderAddress {
+  name: string
+  phone: string
+  line1: string
+  city: string
+  state: string
+  pincode: string
+}
+
+export interface OrderPricingSnapshot {
+  itemCount: number
+  totalMRP: number
+  subtotal: number
+  productDiscount: number
+  couponDiscount: number
+  deliveryFee: number
+  payable: number
+  totalSavings: number
+}
+
+export interface OrderSnapshot {
+  id: string
+  placedAt: string
+  lines: BagLine[]
+  couponCode: string | null
+  pricing: OrderPricingSnapshot
+  paymentMethod: PaymentMethod
+  paymentLabel: string
+  address: OrderAddress
+}
