@@ -9,6 +9,19 @@ There is also a temporary `/styleguide` route showing every UI primitive across 
 No backend is used — catalog, coupons, addresses, and payment processing are all mocked on the client.
 
 **Live demo:** [https://kaanta-club.vercel.app/](https://kaanta-club.vercel.app/)
+**Demo video:** [Watch 1–2 min walkthrough (Google Drive)](https://drive.google.com/file/d/1rdRy4jKkJT62ZYuqDJuP2MEbgFiYYpvI/view?usp=sharing)
+
+---
+
+## Screenshots
+
+| Screen | Desktop | Mobile |
+| --- | --- | --- |
+| **01 · Product listing (`/`)** | ![Listing desktop](./screenshots/01-listing-desktop.png) | ![Listing mobile](./screenshots/01-listing-mobile.png) |
+| **02 · Bag (`/bag`)** | ![Bag desktop](./screenshots/02-bag-desktop.png) | ![Bag mobile](./screenshots/02-bag-mobile.png) |
+| **03 · Coupons (`/coupons`)** | ![Coupons desktop](./screenshots/03-coupons-desktop.png) | ![Coupons mobile](./screenshots/03-coupons-mobile.png) |
+| **04 · Checkout (`/checkout`)** | ![Checkout desktop](./screenshots/04-checkout-desktop.png) | ![Checkout mobile](./screenshots/04-checkout-mobile.png) |
+| **05 · Success (`/success`)** | ![Success desktop](./screenshots/05-success-desktop.png) | ![Success mobile](./screenshots/05-success-mobile.png) |
 
 ---
 
