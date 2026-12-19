@@ -58,6 +58,11 @@ export interface OrderAddress {
   pincode: string
 }
 
+export interface SavedAddress extends OrderAddress {
+  id: string
+  label?: string
+}
+
 export interface OrderPricingSnapshot {
   itemCount: number
   totalMRP: number
