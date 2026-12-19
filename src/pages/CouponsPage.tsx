@@ -1,11 +1,31 @@
-import { useMemo } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CouponCard } from '../components/CouponCard'
+import { Button, Input } from '../components/ui'
 import { COUPONS } from '../data/coupons'
 import { usePricing } from '../hooks/usePricing'
 import { formatINR } from '../lib/format'
-import { evaluateCoupon } from '../lib/pricing'
+import { evaluateCoupon, type CouponEvaluation } from '../lib/pricing'
 import { useBagStore } from '../store/bagStore'
+import type { Coupon } from '../types'
+
+interface EvaluatedCoupon {
+  coupon: Coupon
+  evaluation: CouponEvaluation
+}
+
+function getBestOfferCode(available: EvaluatedCoupon[]): string | null {
+  if (available.length === 0) return null
+
+  const best = [...available].sort((a, b) => {
+    if (b.evaluation.discount !== a.evaluation.discount) {
+      return b.evaluation.discount - a.evaluation.discount
+    }
+    return a.coupon.minOrder - b.coupon.minOrder
+  })[0]
+
+  return best.coupon.code
+}
 
 export function CouponsPage() {
   const navigate = useNavigate()
@@ -15,21 +35,29 @@ export function CouponsPage() {
   const removeCoupon = useBagStore((state) => state.removeCoupon)
   const pushNotice = useBagStore((state) => state.pushNotice)
 
-  const { available, unavailable } = useMemo(() => {
+  const [manualCode, setManualCode] = useState('')
+  const [manualError, setManualError] = useState<string | null>(null)
+
+  const { available, unavailable, bestOfferCode } = useMemo(() => {
     const entries = COUPONS.map((coupon) => ({
       coupon,
       evaluation: evaluateCoupon(coupon, pricing.subtotal),
     }))
+    const eligible = entries.filter((entry) => entry.evaluation.eligible)
+    const ineligible = entries.filter((entry) => !entry.evaluation.eligible)
     return {
-      available: entries.filter((entry) => entry.evaluation.eligible),
-      unavailable: entries.filter((entry) => !entry.evaluation.eligible),
+      available: eligible,
+      unavailable: ineligible,
+      bestOfferCode: getBestOfferCode(eligible),
     }
   }, [pricing.subtotal])
 
   function handleApply(code: string) {
-    const result = applyCoupon(code)
+    const normalized = code.trim().toUpperCase()
+    const result = applyCoupon(normalized)
     if (result.ok) {
-      pushNotice({ message: `${code} applied`, tone: 'success' })
+      setManualError(null)
+      pushNotice({ message: `${normalized} applied`, tone: 'success' })
       navigate('/bag')
     } else {
       pushNotice({
@@ -39,10 +67,27 @@ export function CouponsPage() {
     }
   }
 
+  function handleManualSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const normalized = manualCode.trim().toUpperCase()
+    const result = applyCoupon(normalized)
+    if (result.ok) {
+      setManualError(null)
+      pushNotice({ message: `${normalized} applied`, tone: 'success' })
+      navigate('/bag')
+    } else {
+      setManualError(result.error ?? 'Could not apply coupon.')
+    }
+  }
+
   function handleRemove() {
     if (!couponCode) return
     removeCoupon()
     pushNotice({ message: `${couponCode} removed`, tone: 'info' })
+  }
+
+  function handleCopied(code: string) {
+    pushNotice({ message: `Copied ${code}`, tone: 'info' })
   }
 
   return (
@@ -64,6 +109,47 @@ export function CouponsPage() {
           </p>
         </div>
       </header>
+
+      <section
+        aria-label="Enter coupon code"
+        className="border-[3px] border-ink bg-cream p-4 shadow-brut sm:p-5"
+      >
+        <form
+          onSubmit={handleManualSubmit}
+          noValidate
+          className="flex flex-col gap-3 sm:flex-row sm:items-end"
+        >
+          <div className="flex-1">
+            <Input
+              label="Enter coupon code"
+              placeholder="e.g. SPIKY15"
+              value={manualCode}
+              autoComplete="off"
+              onChange={(event) => {
+                setManualCode(event.target.value)
+                if (manualError) setManualError(null)
+              }}
+              aria-invalid={Boolean(manualError)}
+              aria-describedby={manualError ? 'manual-coupon-error' : undefined}
+              className="font-mono uppercase"
+            />
+          </div>
+          <Button type="submit" variant="primary" className="sm:w-auto">
+            Apply
+          </Button>
+        </form>
+
+        <div
+          id="manual-coupon-error"
+          role="status"
+          aria-live="polite"
+          className="mt-2 min-h-[1.25rem]"
+        >
+          {manualError ? (
+            <p className="font-mono text-xs font-medium text-error">⚠ {manualError}</p>
+          ) : null}
+        </div>
+      </section>
 
       {pricing.itemCount === 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 border-[3px] border-ink bg-tangerine p-4 font-mono text-sm font-medium text-ink shadow-brut">
@@ -92,8 +178,10 @@ export function CouponsPage() {
                 coupon={coupon}
                 evaluation={evaluation}
                 isApplied={couponCode?.toUpperCase() === coupon.code.toUpperCase()}
+                isBestOffer={coupon.code === bestOfferCode}
                 onApply={handleApply}
                 onRemove={handleRemove}
+                onCopied={handleCopied}
               />
             ))}
           </div>
@@ -116,6 +204,7 @@ export function CouponsPage() {
               isApplied={false}
               onApply={handleApply}
               onRemove={handleRemove}
+              onCopied={handleCopied}
             />
           ))}
         </div>

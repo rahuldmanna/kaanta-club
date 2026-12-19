@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { PRODUCTS } from '../data/products'
+import { computePricing } from '../lib/pricing'
 import { MAX_QTY, MIN_QTY, useBagStore } from './bagStore'
 
 describe('bagStore', () => {
@@ -111,11 +113,32 @@ describe('bagStore', () => {
     expect(applied).toEqual({ ok: true })
     expect(useBagStore.getState().couponCode).toBe('SPIKY15')
 
+    const empty = store.applyCoupon('   ')
+    expect(empty).toEqual({ ok: false, error: 'Enter a coupon code.' })
+
     const unknown = store.applyCoupon('FAKE123')
-    expect(unknown).toEqual({ ok: false, error: 'Coupon code not found.' })
+    expect(unknown).toEqual({ ok: false, error: 'No such coupon. Check the spelling.' })
 
     store.clearBag()
     expect(useBagStore.getState().lines).toEqual([])
     expect(useBagStore.getState().couponCode).toBeNull()
+  })
+
+  it('invalidates SPIKY15 in computePricing when quantity drops below ₹799', () => {
+    const store = useBagStore.getState()
+    // 3x p1 (₹399) = ₹1,197 >= ₹799
+    store.addItem('p1', 'Terracotta')
+    store.setQty('p1', 'Terracotta', 3)
+    expect(store.applyCoupon('SPIKY15')).toEqual({ ok: true })
+
+    // Drop to 1x p1 (₹399) < ₹799
+    store.setQty('p1', 'Terracotta', 1)
+    const { lines, couponCode } = useBagStore.getState()
+    const pricing = computePricing(lines, PRODUCTS, couponCode)
+
+    expect(pricing.subtotal).toBe(399)
+    expect(pricing.appliedCoupon).toBeNull()
+    expect(pricing.couponDiscount).toBe(0)
+    expect(pricing.couponIssue).toBe('Add ₹400 more to unlock.')
   })
 })

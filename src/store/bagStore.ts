@@ -182,12 +182,12 @@ export const useBagStore = create<BagState>()(
       applyCoupon: (code) => {
         const normalized = code.trim().toUpperCase()
         if (!normalized) {
-          return { ok: false, error: 'Enter a coupon code first.' }
+          return { ok: false, error: 'Enter a coupon code.' }
         }
 
         const coupon = COUPONS.find((item) => item.code.toUpperCase() === normalized)
         if (!coupon) {
-          return { ok: false, error: 'Coupon code not found.' }
+          return { ok: false, error: 'No such coupon. Check the spelling.' }
         }
 
         const { subtotal } = computePricing(get().lines, PRODUCTS, null)
