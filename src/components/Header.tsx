@@ -1,8 +1,20 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePricing } from '../hooks/usePricing'
 
 export function Header() {
   const { itemCount: bagCount } = usePricing()
+  const prevCountRef = useRef(bagCount)
+  const [popping, setPopping] = useState(false)
+
+  useEffect(() => {
+    if (prevCountRef.current !== bagCount) {
+      prevCountRef.current = bagCount
+      setPopping(true)
+    }
+  }, [bagCount])
+
+  const bagLabel = `Bag, ${bagCount} ${bagCount === 1 ? 'item' : 'items'}`
 
   return (
     <header className="w-full border-b-[3px] border-ink bg-cream">
@@ -17,7 +29,7 @@ export function Header() {
 
         <Link
           to="/bag"
-          aria-label={`Bag, ${bagCount} items`}
+          aria-label={bagLabel}
           className={[
             'inline-flex min-h-[44px] items-center gap-2 border-[3px] border-ink bg-lime px-4 py-1.5 font-mono text-sm font-medium text-ink shadow-brut transition-[transform,box-shadow] duration-100',
             'hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-brut-sm',
@@ -27,7 +39,15 @@ export function Header() {
           ].join(' ')}
         >
           <span>Bag</span>
-          <span className="inline-flex min-w-[24px] items-center justify-center border-2 border-ink bg-cream px-1.5 py-0.5 text-xs font-medium leading-none">
+          <span
+            onAnimationEnd={() => setPopping(false)}
+            className={[
+              'inline-flex min-w-[24px] items-center justify-center border-2 border-ink bg-cream px-1.5 py-0.5 text-xs font-medium leading-none',
+              popping ? 'animate-badge-pop' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
             {bagCount}
           </span>
         </Link>

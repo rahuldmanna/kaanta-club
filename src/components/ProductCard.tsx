@@ -6,9 +6,10 @@ import { Button, Sticker } from './ui'
 export interface ProductCardProps {
   product: Product
   index: number
+  onAddClick?: (product: Product, trigger: HTMLButtonElement) => void
 }
 
-export function ProductCard({ product, index }: ProductCardProps) {
+export function ProductCard({ product, index, onAddClick }: ProductCardProps) {
   const [imgFailed, setImgFailed] = useState(false)
   const discount = discountPercent(product.price, product.mrp)
   const tiltClass = index % 2 === 0 ? '-rotate-1' : 'rotate-1'
@@ -76,7 +77,7 @@ export function ProductCard({ product, index }: ProductCardProps) {
         <Button
           variant="primary"
           fullWidth
-          onClick={() => {}}
+          onClick={(event) => onAddClick?.(product, event.currentTarget)}
           aria-label={`Add ${product.name} to bag`}
         >
           Add to bag

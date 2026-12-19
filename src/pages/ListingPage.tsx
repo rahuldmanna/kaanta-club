@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useMemo, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ProductCard } from '../components/ProductCard'
 import { ProductCardSkeleton } from '../components/ProductCardSkeleton'
+import { VariantPickerDialog } from '../components/VariantPickerDialog'
 import { Button, Chip, Sticker } from '../components/ui'
 import { useCatalog } from '../hooks/useCatalog'
 import {
@@ -15,12 +16,20 @@ import {
   type CategoryFilter,
   type SortOption,
 } from '../lib/catalog'
+import { useBagStore } from '../store/bagStore'
+import type { Product } from '../types'
 
 const SKELETON_COUNT = 8
 
 export function ListingPage() {
   const { products, loading } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const addItem = useBagStore((state) => state.addItem)
+  const pushNotice = useBagStore((state) => state.pushNotice)
+
+  const [activeProduct, setActiveProduct] = useState<Product | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
 
   const sort = parseSortParam(searchParams.get('sort'))
   const category = parseCategoryParam(searchParams.get('cat'))
@@ -40,6 +49,31 @@ export function ListingPage() {
 
   function clearFilters() {
     setSearchParams(new URLSearchParams(), { replace: true })
+  }
+
+  function handleOpenPicker(product: Product, trigger: HTMLButtonElement) {
+    triggerRef.current = trigger
+    setActiveProduct(product)
+  }
+
+  function handleClosePicker() {
+    setActiveProduct(null)
+    window.setTimeout(() => {
+      triggerRef.current?.focus()
+    }, 0)
+  }
+
+  function handleConfirmAdd(product: Product, variant: string) {
+    addItem(product.id, variant)
+    handleClosePicker()
+    pushNotice({
+      message: 'Added to bag',
+      tone: 'success',
+      action: {
+        label: 'View bag',
+        onClick: () => navigate('/bag'),
+      },
+    })
   }
 
   const resultLabel = loading
@@ -133,11 +167,23 @@ export function ListingPage() {
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {visibleProducts.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                index={index}
+                onAddClick={handleOpenPicker}
+              />
             ))}
           </div>
         )}
       </section>
+
+      <VariantPickerDialog
+        key={activeProduct?.id ?? 'closed'}
+        product={activeProduct}
+        onClose={handleClosePicker}
+        onConfirm={handleConfirmAdd}
+      />
     </div>
   )
 }
