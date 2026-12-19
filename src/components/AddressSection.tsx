@@ -142,7 +142,7 @@ export function AddressSection() {
                     selectAddress(addr.id)
                     setMode('summary')
                   }}
-                  className="mt-1 h-4 w-4 accent-ink"
+                  className="mt-1 h-4 w-4 accent-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
                 />
                 <span className="flex flex-col gap-0.5 text-sm">
                   <span className="flex flex-wrap items-center gap-2 font-sans font-extrabold text-ink">

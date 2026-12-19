@@ -110,7 +110,7 @@ export function BagPage() {
         {pricing.itemCount > 0 ? (
           <Link
             to="/"
-            className="font-mono text-sm font-medium text-ink underline underline-offset-4 hover:text-ink/75 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+            className="inline-flex min-h-[44px] items-center font-mono text-sm font-medium text-ink underline underline-offset-4 hover:text-ink/75 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
           >
             ← Keep shopping
           </Link>

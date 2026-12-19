@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useBagStore } from '../store/bagStore'
 import type { NoticeTone, ToastNotice } from '../types'
 
@@ -68,13 +69,15 @@ function ToastItem({
 export function ToastHost() {
   const notices = useBagStore((state) => state.notices)
   const dismissNotice = useBagStore((state) => state.dismissNotice)
+  const { pathname } = useLocation()
+  const bottomClass = pathname === '/checkout' ? 'bottom-32 lg:bottom-14' : 'bottom-14'
 
   return (
     <div
       role="status"
       aria-live="polite"
       aria-relevant="additions text"
-      className="pointer-events-none fixed right-4 bottom-14 left-4 z-50 flex flex-col gap-2.5 sm:left-auto sm:w-full sm:max-w-sm"
+      className={`pointer-events-none fixed right-4 left-4 z-50 flex flex-col gap-2.5 sm:left-auto sm:w-full sm:max-w-sm ${bottomClass}`}
     >
       {notices.map((notice) => (
         <ToastItem key={notice.id} notice={notice} onDismiss={dismissNotice} />

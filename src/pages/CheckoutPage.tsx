@@ -66,7 +66,7 @@ export function CheckoutPage() {
   )
 
   return (
-    <div className="flex flex-col gap-6 pb-24 lg:pb-0">
+    <div className="flex flex-col gap-6 pb-28 lg:pb-0">
       <header className="flex flex-col gap-2">
         <Link
           to="/bag"
@@ -103,8 +103,8 @@ export function CheckoutPage() {
         </aside>
       </div>
 
-      {/* Mobile sticky summary bar positioned above the fixed Footer */}
-      <div className="fixed inset-x-0 bottom-[39px] z-30 border-t-[3px] border-ink bg-cream px-4 py-3 shadow-[0_-4px_0_rgba(20,20,20,0.08)] lg:hidden">
+      {/* Mobile sticky summary bar positioned above the fixed h-10 Footer */}
+      <div className="fixed inset-x-0 bottom-10 z-30 border-t-[3px] border-ink bg-cream px-4 py-3 shadow-[0_-4px_0_rgba(20,20,20,0.08)] lg:hidden">
         {detailsOpen ? (
           <div
             id="mobile-checkout-details"

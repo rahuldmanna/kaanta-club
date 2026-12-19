@@ -54,7 +54,12 @@ export function Input({
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="font-mono text-xs font-medium text-error">
+        <p
+          id={errorId}
+          role="status"
+          aria-live="polite"
+          className="border-l-4 border-error bg-error/15 px-2 py-1 font-mono text-xs font-medium text-ink"
+        >
           ⚠ {error}
         </p>
       ) : null}

@@ -146,7 +146,9 @@ export function CouponsPage() {
           className="mt-2 min-h-[1.25rem]"
         >
           {manualError ? (
-            <p className="font-mono text-xs font-medium text-error">⚠ {manualError}</p>
+            <p className="border-l-4 border-error bg-error/15 px-2 py-1 font-mono text-xs font-medium text-ink">
+              ⚠ {manualError}
+            </p>
           ) : null}
         </div>
       </section>

@@ -30,7 +30,7 @@ export function Sticker({
   return (
     <span
       className={[
-        'inline-block border-[3px] border-ink px-2.5 py-1 font-mono text-xs font-medium uppercase tracking-wide shadow-brut-sm',
+        'inline-block border-[3px] border-ink px-2.5 py-1 font-mono text-xs font-medium uppercase tracking-wide shadow-brut-sm motion-reduce:rotate-0',
         variantClasses[variant],
         angleClasses[angle],
         className,

@@ -236,7 +236,7 @@ export function PaymentSection({ pricing, onOrderPlaced }: PaymentSectionProps) 
                       payment.selectMethod(option.value)
                       setPaymentFailure(null)
                     }}
-                    className="mt-1 h-4 w-4 accent-ink"
+                    className="mt-1 h-4 w-4 accent-ink focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
                   />
                   <span className="flex flex-col gap-0.5">
                     <span className="font-sans text-base font-extrabold leading-tight text-ink">
@@ -297,35 +297,34 @@ export function PaymentSection({ pricing, onOrderPlaced }: PaymentSectionProps) 
                 Demo mode. Try <span className="font-medium">4111 1111 1111 1111</span>
               </p>
 
-              <div className="flex items-end gap-2">
-                <div className="flex-1">
-                  <Input
-                    label="Card number"
-                    inputMode="numeric"
-                    autoComplete="cc-number"
-                    maxLength={19}
-                    placeholder="4111 1111 1111 1111"
-                    value={payment.card.number}
-                    onChange={(event) => {
-                      payment.setCardField('number', event.target.value)
-                      setPaymentFailure(null)
-                    }}
-                    onBlur={() => payment.markCardTouched('number')}
-                    error={payment.cardErrors.number}
-                    className="font-mono"
-                  />
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                  <div className="min-w-0 flex-1">
+                    <Input
+                      label="Card number"
+                      inputMode="numeric"
+                      autoComplete="cc-number"
+                      maxLength={19}
+                      placeholder="4111 1111 1111 1111"
+                      value={payment.card.number}
+                      onChange={(event) => {
+                        payment.setCardField('number', event.target.value)
+                        setPaymentFailure(null)
+                      }}
+                      onBlur={() => payment.markCardTouched('number')}
+                      error={payment.cardErrors.number}
+                      className="font-mono"
+                    />
+                  </div>
+                  {payment.cardBrand ? (
+                    <span
+                      aria-label={`Detected card brand: ${payment.cardBrand}`}
+                      className="inline-flex min-h-[44px] w-fit shrink-0 items-center border-[3px] border-ink bg-lime px-3 font-mono text-xs font-medium uppercase text-ink shadow-brut-sm sm:mt-5"
+                    >
+                      {payment.cardBrand}
+                    </span>
+                  ) : null}
                 </div>
-                {payment.cardBrand ? (
-                  <span
-                    aria-label={`Detected card brand: ${payment.cardBrand}`}
-                    className={[
-                      'inline-flex min-h-[44px] shrink-0 items-center border-[3px] border-ink bg-lime px-3 font-mono text-xs font-medium uppercase text-ink shadow-brut-sm',
-                      payment.cardErrors.number ? 'mb-6' : '',
-                    ].join(' ')}
-                  >
-                    {payment.cardBrand}
-                  </span>
-                ) : null}
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
