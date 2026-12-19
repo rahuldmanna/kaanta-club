@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { AddressSection } from '../components/AddressSection'
+import { PaymentSection } from '../components/PaymentSection'
 import { PriceBreakdown } from '../components/PriceBreakdown'
 import { PRODUCTS } from '../data/products'
 import { usePricing } from '../hooks/usePricing'
@@ -74,21 +75,7 @@ export function CheckoutPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
         <div className="flex flex-col gap-6">
           <AddressSection />
-
-          <section
-            aria-labelledby="payment-section-heading"
-            className="flex flex-col gap-2 border-[3px] border-ink bg-cream p-5 shadow-brut sm:p-6"
-          >
-            <h2
-              id="payment-section-heading"
-              className="font-sans text-xl font-extrabold text-ink"
-            >
-              2. Payment
-            </h2>
-            <p className="font-mono text-xs text-ink/75">
-              Payment options (UPI, Card, Cash on Delivery) will be added next.
-            </p>
-          </section>
+          <PaymentSection payable={pricing.payable} />
         </div>
 
         <aside

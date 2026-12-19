@@ -47,7 +47,7 @@ export interface ToastNotice {
   durationMs?: number
 }
 
-export type PaymentMethod = 'upi' | 'card' | 'cod'
+export type PaymentMethod = 'upi' | 'card' | 'netbanking' | 'cod'
 
 export interface OrderAddress {
   name: string
