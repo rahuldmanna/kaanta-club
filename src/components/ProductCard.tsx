@@ -40,7 +40,8 @@ export function ProductCard({ product, index, onAddClick }: ProductCardProps) {
           <img
             src={product.image}
             alt={product.name}
-            loading="lazy"
+            loading={index < 4 ? 'eager' : 'lazy'}
+            decoding="async"
             onError={() => setImgFailed(true)}
             className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none"
           />

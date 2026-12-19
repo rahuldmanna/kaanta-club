@@ -33,7 +33,7 @@
     background-color: var(--color-cream);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   * {
@@ -87,6 +87,7 @@
 }
 
 .animate-marquee {
+  will-change: transform;
   animation: marquee 26s linear infinite;
 }
 

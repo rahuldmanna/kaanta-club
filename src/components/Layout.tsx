@@ -6,7 +6,7 @@ import { ToastHost } from './ToastHost'
 
 export function Layout() {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-cream text-ink">
+    <div className="min-h-screen overflow-x-clip bg-cream text-ink">
       <a
         href="#main-content"
         className="sr-only fixed top-3 left-3 z-[60] border-[3px] border-ink bg-lime px-4 py-2 font-mono text-sm font-medium text-ink shadow-brut focus:not-sr-only focus:outline-none focus-visible:ring-3 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
