@@ -12,6 +12,10 @@ export interface CouponEvaluation {
   discount: number
 }
 
+export function getLineKey(productId: string, variant: string): string {
+  return `${productId}::${variant}`
+}
+
 export interface PricingSummary {
   itemCount: number
   totalMRP: number
@@ -22,6 +26,8 @@ export interface PricingSummary {
   payable: number
   totalSavings: number
   freeDeliveryGap: number
+  freeDeliveryProgressPct: number
+  lineTotals: Record<string, number>
   appliedCoupon: Coupon | null
   couponIssue: string | null
 }
@@ -78,6 +84,7 @@ export function computePricing(
   let itemCount = 0
   let totalMRP = 0
   let subtotal = 0
+  const lineTotals: Record<string, number> = {}
 
   for (const line of lines) {
     if (line.qty <= 0) continue
@@ -85,9 +92,13 @@ export function computePricing(
     if (!product) continue
 
     const qty = Math.round(line.qty)
+    const lineTotal = Math.round(product.price) * qty
+    const key = getLineKey(line.productId, line.variant)
+    lineTotals[key] = (lineTotals[key] ?? 0) + lineTotal
+
     itemCount += qty
     totalMRP += Math.round(product.mrp) * qty
-    subtotal += Math.round(product.price) * qty
+    subtotal += lineTotal
   }
 
   const productDiscount = Math.max(0, totalMRP - subtotal)
@@ -95,6 +106,8 @@ export function computePricing(
     itemCount === 0 ? 0 : subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE
   const freeDeliveryGap =
     itemCount === 0 ? 0 : Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal)
+  const freeDeliveryProgressPct =
+    itemCount === 0 ? 0 : Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100))
 
   let appliedCoupon: Coupon | null = null
   let couponDiscount = 0
@@ -129,6 +142,8 @@ export function computePricing(
     payable,
     totalSavings,
     freeDeliveryGap,
+    freeDeliveryProgressPct,
+    lineTotals,
     appliedCoupon,
     couponIssue,
   }

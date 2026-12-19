@@ -6,7 +6,7 @@ import { Button } from '../components/ui'
 import { PRODUCTS } from '../data/products'
 import { usePricing } from '../hooks/usePricing'
 import { formatINR } from '../lib/format'
-import { FREE_DELIVERY_THRESHOLD } from '../lib/pricing'
+import { FREE_DELIVERY_THRESHOLD, getLineKey } from '../lib/pricing'
 import { useBagStore } from '../store/bagStore'
 
 function DriedCactusIllustration() {
@@ -95,10 +95,7 @@ export function BagPage() {
   )
 
   const itemWord = pricing.itemCount === 1 ? 'item' : 'items'
-  const progressPct = Math.min(
-    100,
-    Math.round((pricing.subtotal / FREE_DELIVERY_THRESHOLD) * 100),
-  )
+  const progressPct = pricing.freeDeliveryProgressPct
   const freeDeliveryUnlocked = pricing.itemCount > 0 && pricing.freeDeliveryGap === 0
 
   return (
@@ -131,13 +128,17 @@ export function BagPage() {
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
           <section aria-label="Bag items" className="flex flex-col gap-4">
-            {resolvedLines.map(({ line, product }) => (
-              <BagItemCard
-                key={`${line.productId}::${line.variant}`}
-                line={line}
-                product={product}
-              />
-            ))}
+            {resolvedLines.map(({ line, product }) => {
+              const key = getLineKey(line.productId, line.variant)
+              return (
+                <BagItemCard
+                  key={key}
+                  line={line}
+                  product={product}
+                  lineTotal={pricing.lineTotals[key] ?? 0}
+                />
+              )
+            })}
           </section>
 
           <aside

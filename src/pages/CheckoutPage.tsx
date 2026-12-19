@@ -6,6 +6,7 @@ import { PriceBreakdown } from '../components/PriceBreakdown'
 import { PRODUCTS } from '../data/products'
 import { usePricing } from '../hooks/usePricing'
 import { formatINR } from '../lib/format'
+import { getLineKey } from '../lib/pricing'
 import { useBagStore } from '../store/bagStore'
 import { useOrderStore } from '../store/orderStore'
 import type { OrderSnapshot } from '../types'
@@ -44,24 +45,24 @@ export function CheckoutPage() {
 
   const compactItems = (
     <ul className="flex flex-col gap-2.5 border-b-2 border-ink/15 pb-4">
-      {resolvedLines.map(({ line, product }) => (
-        <li
-          key={`${line.productId}::${line.variant}`}
-          className="flex items-start justify-between gap-3 text-sm"
-        >
-          <div className="flex flex-col">
-            <span className="font-sans font-extrabold leading-snug text-ink">
-              {product.name}
+      {resolvedLines.map(({ line, product }) => {
+        const key = getLineKey(line.productId, line.variant)
+        return (
+          <li key={key} className="flex items-start justify-between gap-3 text-sm">
+            <div className="flex flex-col">
+              <span className="font-sans font-extrabold leading-snug text-ink">
+                {product.name}
+              </span>
+              <span className="font-mono text-xs text-ink/75">
+                {line.variant} × {line.qty}
+              </span>
+            </div>
+            <span className="shrink-0 font-mono text-sm font-medium text-ink">
+              {formatINR(pricing.lineTotals[key] ?? 0)}
             </span>
-            <span className="font-mono text-xs text-ink/75">
-              {line.variant} × {line.qty}
-            </span>
-          </div>
-          <span className="shrink-0 font-mono text-sm font-medium text-ink">
-            {formatINR(product.price * line.qty)}
-          </span>
-        </li>
-      ))}
+          </li>
+        )
+      })}
     </ul>
   )
 

@@ -102,6 +102,8 @@ describe('computePricing', () => {
       payable: 0,
       totalSavings: 0,
       freeDeliveryGap: 0,
+      freeDeliveryProgressPct: 0,
+      lineTotals: {},
       appliedCoupon: null,
       couponIssue: null,
     })

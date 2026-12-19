@@ -7,9 +7,10 @@ import { Button } from './ui'
 export interface BagItemCardProps {
   line: BagLine
   product: Product
+  lineTotal: number
 }
 
-export function BagItemCard({ line, product }: BagItemCardProps) {
+export function BagItemCard({ line, product, lineTotal }: BagItemCardProps) {
   const [imgFailed, setImgFailed] = useState(false)
   const variantSelectId = useId()
   const setQty = useBagStore((state) => state.setQty)
@@ -17,8 +18,6 @@ export function BagItemCard({ line, product }: BagItemCardProps) {
   const undoRemove = useBagStore((state) => state.undoRemove)
   const changeVariant = useBagStore((state) => state.changeVariant)
   const pushNotice = useBagStore((state) => state.pushNotice)
-
-  const lineTotal = Math.round(product.price) * Math.round(line.qty)
 
   function handleVariantChange(newVariant: string) {
     if (newVariant === line.variant) return

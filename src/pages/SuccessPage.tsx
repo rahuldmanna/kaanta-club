@@ -4,6 +4,7 @@ import { BloomingCactus } from '../components/BloomingCactus'
 import { Button, Sticker } from '../components/ui'
 import { PRODUCTS } from '../data/products'
 import { formatDate, formatDateTime, formatINR } from '../lib/format'
+import { computePricing, getLineKey } from '../lib/pricing'
 import { useBagStore } from '../store/bagStore'
 import { useOrderStore } from '../store/orderStore'
 
@@ -42,6 +43,10 @@ export function SuccessPage() {
   const timerRef = useRef<number | null>(null)
 
   const productMap = useMemo(() => new Map(PRODUCTS.map((p) => [p.id, p])), [])
+  const orderLineTotals = useMemo(
+    () => (lastOrder ? computePricing(lastOrder.lines, PRODUCTS, null).lineTotals : {}),
+    [lastOrder],
+  )
 
   useEffect(() => {
     return () => {
@@ -161,7 +166,7 @@ export function SuccessPage() {
           {order.lines.map((line) => {
             const product = productMap.get(line.productId)
             if (!product) return null
-            const lineKey = `${line.productId}::${line.variant}`
+            const lineKey = getLineKey(line.productId, line.variant)
             const imgFailed = failedImages[lineKey]
 
             return (
@@ -196,7 +201,7 @@ export function SuccessPage() {
                 </div>
 
                 <span className="shrink-0 font-mono text-sm font-medium text-ink">
-                  {formatINR(product.price * line.qty)}
+                  {formatINR(orderLineTotals[lineKey] ?? 0)}
                 </span>
               </li>
             )
